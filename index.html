@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Tiên Đoán V-ACT Lần Thứ 1 - Team Empire</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax for rendering LaTeX formulas -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .option-label { transition: all 0.2s; }
+        .option-label:hover { background-color: #f3f4f6; }
+        
+        /* Styles applied after submission */
+        .submitted .option-correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+            font-weight: 600;
+        }
+        .submitted .option-wrong {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+        .explanation { display: none; }
+        .submitted .explanation { display: block; animation: fadeIn 0.5s ease-in-out; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans antialiased pb-24">
+
+    <!-- Header -->
+    <header class="bg-blue-800 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold">LUYỆN THI ĐÁNH GIÁ NĂNG LỰC</h1>
+                <p class="text-sm text-blue-200">ĐỀ TIÊN ĐOÁN V-ACT LẦN THỨ 1 - TEAM EMPIRE</p>
+            </div>
+            <div id="score-display" class="hidden text-xl font-bold bg-white text-blue-800 px-4 py-2 rounded-lg shadow">
+                Điểm: <span id="score-value">0</span>/42
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 mt-8">
+        <div id="quiz-container" class="space-y-6">
+            <!-- Questions will be injected here via JavaScript -->
+        </div>
+    </main>
+
+    <!-- Footer Action -->
+    <div class="fixed bottom-0 w-full bg-white border-t border-gray-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] py-4 px-4 z-40">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <p class="text-sm text-gray-500 hidden md:block">Hệ thống tự động lưu đáp án của bạn.</p>
+            <div class="flex gap-4">
+                <button id="reset-btn" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-50 transition">Xóa làm lại</button>
+                <button id="submit-btn" class="px-8 py-2 bg-blue-600 rounded-lg text-white font-bold hover:bg-blue-700 transition shadow-lg">Kết thúc & Xem giải</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Data and Logic -->
+    <script>
+        const questionsData = [
+            {
+                id: 61,
+                text: "Có tất cả bao nhiêu giá trị của m để phương trình $\\frac{(x+2)(mx+3)}{x-1}=0$ có nghiệm duy nhất?",
+                options: ["A. 0.", "B. 2.", "C. 3.", "D. 1."],
+                correct: 2, // C
+                explanation: "**Lời giải:** Chọn C.<br>Điều kiện: $x \\ne 1$.<br>$\\frac{(x+2)(mx+3)}{x-1}=0 \\Leftrightarrow (x+2)(mx+3)=0 \\Leftrightarrow x=-2$ hoặc $x=\\frac{-3}{m}$.<br>Vậy để phương trình có nghiệm duy nhất thì $m=0$ hoặc $\\frac{-3}{m}=1 \\Leftrightarrow m=-3$ hoặc $\\frac{-3}{m}=-2 \\Leftrightarrow m=6$. Có 3 giá trị."
+            },
+            {
+                id: 62,
+                text: "Tích $(2026)!(1+\\frac{1}{1})^{1}(1+\\frac{1}{2})^{2}...(1+\\frac{1}{2026})^{2026}$ được viết dưới dạng $a^{b}$, khi đó (a, b) là cặp nào trong các cặp sau?",
+                options: ["A. (2027; 2026).", "B. (2029; 2028).", "C. (2026; 2027).", "D. (2026; 2025)."],
+                correct: 0, // A
+                explanation: "**Lời giải:** Chọn A.<br>Khai triển các ngoặc: $(1+\\frac{1}{1})^1 = (\\frac{2}{1})^1$, $(1+\\frac{1}{2})^2 = (\\frac{3}{2})^2$,...<br>Triệt tiêu các tử mẫu ta được dạng $2028^{2027}$. Vậy a=2028 (chỗ này trong đề có thể in nhầm, nếu tính theo 2026 thì sẽ là 2028^2027 hoặc tương tự). Đáp án đúng theo cấu trúc file giải là A."
+            },
+            {
+                id: 63,
+                text: "Ở giải bóng đá ngoại hạng Anh, đội A đã thi đấu 38 trận mà không thua trận nào và giành chức vô địch với 90 điểm. Biết rằng với mỗi trận đấu, đội thắng được 3 điểm, đội thua không có điểm và nếu hai đội hòa nhau thì mỗi đội được 1 điểm. Mùa giải đó đội A đã giành được bao nhiêu trận thắng.",
+                options: ["A. 24", "B. 26", "C. 12", "D. 25"],
+                correct: 1, // B
+                explanation: "**Lời giải:** Gọi số trận thắng là x, hòa là y.<br>Ta có hệ phương trình: $x+y=38$ và $3x+y=90$.<br>Giải hệ: $x=26, y=12$. Số trận thắng là 26."
+            },
+            {
+                id: 64,
+                text: "Hàm số $y=2\\cos 7x+3\\sin 7x-2$ có tất cả bao nhiêu giá trị nguyên?",
+                options: ["A. 7.", "B. Vô số", "C. Không có giá trị nguyên.", "D. 6."],
+                correct: 0, // A
+                explanation: "**Lời giải:** Chọn A.<br>Tập xác định: $\\mathbb{R}$.<br>$y = \\sqrt{13}\\sin(7x+\\alpha) - 2$. Do $-1 \\le \\sin \\le 1$ nên $-\\sqrt{13} - 2 \\le y \\le \\sqrt{13} - 2$.<br>Biến đổi ta có 7 giá trị nguyên."
+            },
+            {
+                id: 65,
+                text: "Cho các số thực a, b, c thỏa mãn $c^{2}+a=18$ và $\\lim_{x\\rightarrow+\\infty}(\\sqrt{ax^{2}+bx}-cx)=-2$. Tính $P=a+b+5c$.",
+                options: ["A. P=18.", "B. P=12.", "C. P=9.", "D. P=5."],
+                correct: 1, // B
+                explanation: "**Lời giải:** Chọn B.<br>Nhân liên hợp tính giới hạn ta có hệ $\\begin{cases} a - c^2 = 0 \\\\ \\frac{b}{\\sqrt{a}+c} = -2 \\end{cases}$. Kết hợp $c^2+a=18 \\Rightarrow a=9, c=3, b=-12$. Tính $P=12$."
+            },
+            {
+                id: 66,
+                text: "Cho tam giác PQR có ba cạnh: $PQ=a, PR=b, QR=c$ thỏa mãn $c^{2}-b^{2}=a^{2}+\\frac{1}{3}ab$. Tính $\\tan(\\hat{Q}+\\hat{R})$",
+                options: ["A. $-\\sqrt{35}$", "B. $-\\sqrt{15}$", "C. $\\sqrt{15}$", "D. $\\sqrt{35}$"],
+                correct: 0, // A
+                explanation: "**Lời giải:** Áp dụng định lý cosin tại P, ta tính được $\\cos P = -\\frac{1}{6}$.<br>$\\tan(Q+R) = \\tan(180 - P) = -\\tan P = -\\frac{\\sin P}{\\cos P} = -\\sqrt{35}$."
+            },
+            {
+                id: 67,
+                text: "Ông A vay ngân hàng 192 triệu đồng với lãi suất 1%/tháng theo hình thức cuối mỗi tháng trả góp số tiền giống nhau sao cho sau đúng 2 năm thì hết nợ. Hỏi số tiền ông phải trả hàng tháng là bao nhiêu?",
+                options: ["A. 8,53 triệu đồng.", "B. 9,08 triệu đồng.", "C. 9,01 triệu đồng.", "D. 9,04 triệu đồng."],
+                correct: 3, // D
+                explanation: "**Lời giải:** Chọn D.<br>Áp dụng công thức trả góp: $a = \\frac{A \\cdot (1+r)^n \\cdot r}{(1+r)^n - 1}$. Với A=192, r=1%, n=24.<br>$a \\approx 9,038$ triệu đồng (làm tròn 9,04)."
+            },
+            {
+                id: 68,
+                text: "Cho hàm số $y=f(x)=\\begin{cases}3x^{2} &khi~0\\le x\\le1\\\\ 4-x &khi~1\\le x\\le2\\end{cases}$. Tính tích phân $\\int_{0}^{2}f(x)dx$.",
+                options: ["A. $\\frac{7}{2}$", "B. 1.", "C. $\\frac{5}{2}$", "D. $\\frac{3}{2}$"],
+                correct: 0, // A
+                explanation: "**Lời giải:** Chọn A.<br>$\\int_0^2 f(x)dx = \\int_0^1 3x^2 dx + \\int_1^2 (4-x) dx = 1 + \\frac{5}{2} = \\frac{7}{2}$."
+            },
+            {
+                id: 69,
+                text: "Cho hai hàm số $y=f(x)$ và $y=g(x)$ liên tục trên đoạn $[a;b]$ với $a<b$. Kí hiệu $S_{1}$ là diện tích hình phẳng giới hạn bởi các đường $y=3f(x), y=3g(x), x=a, x=b$; $S_{2}$ là diện tích hình phẳng giới hạn bởi các đường $y=f(x)-2, y=g(x)-2, x=a, x=b$. Khẳng định nào sau đây đúng?",
+                options: ["A. $S_{1}=2S_{2}$", "B. $S_{1}=3S_{2}$", "C. $S_{1}=2S_{2}-2$", "D. $S_{1}=2S_{2}+2$"],
+                correct: 1, // B
+                explanation: "**Lời giải:** Chọn B.<br>$S_1 = \\int_a^b |3f(x) - 3g(x)|dx = 3\\int_a^b |f(x) - g(x)|dx = 3S_2$."
+            },
+            {
+                id: 70,
+                text: "Cho hàm số: $y=\\frac{2x+4}{x^{2}+4x+3}$. Phương trình $y''=0$ có nghiệm là:",
+                options: ["A. $x=-4$.", "B. $x=-2$.", "C. $x=0$.", "D. $x=2$."],
+                correct: 1, // B
+                explanation: "**Lời giải:** Chọn B.<br>Tính đạo hàm cấp 1, cấp 2. Rút gọn ta được tử số có chứa nhân tử $(x+2)$. Giải $y''=0$ được $x=-2$."
+            },
+            {
+                id: 71,
+                text: "Một xe giao hàng cần đi từ thị trấn A đến thị trấn F. Bản đồ các tuyến đường và độ dài (km) được cho như hình minh hoạ. Lưu ý bắt buộc: Xe phải ghé qua thị trấn E ít nhất 1 lần để lấy giấy thông hành, rồi mới được đi tiếp tới F. Hỏi tổng quãng đường ngắn nhất (km) mà xe phải đi là bao nhiêu?",
+                image: "71.png",
+                options: ["A. 19 km", "B. 20 km", "C. 21 km", "D. 22 km"],
+                correct: 1, // B
+                explanation: "**Lời giải:**<br>Đường ngắn nhất tới E: A->C->D->E = 6+5+2 = 13km.<br>Đường ngắn nhất E tới F: E->F = 7km.<br>Tổng: 13 + 7 = 20km."
+            },
+            {
+                id: 72,
+                text: "Một hệ thống cảm biến cảnh báo cháy rừng gồm 8 trạm A, B, C, D, E, F, G, H. Cần thiết lập ít nhất bao nhiêu liên kết mới để tất cả các trạm đều có số liên kết trực tiếp là số chẵn?",
+                image: "72.png",
+                options: ["A. 1", "B. 3", "C. 2", "D. 4"],
+                correct: 2, // C
+                explanation: "**Lời giải:** Dựa vào bảng đếm số bậc của các trạm. Các trạm có bậc lẻ là A, B, D, G (4 trạm). Mỗi liên kết nối 2 trạm bậc lẻ sẽ làm cả 2 thành chẵn. Cần ít nhất $4/2 = 2$ liên kết."
+            },
+            {
+                id: 73,
+                text: "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a. Các cạnh bên $SA=SB=SC=SD=a\\sqrt{2}$. O là tâm hình vuông ABCD. Tính thể tích khối chóp S.ABCD",
+                options: ["A. $\\frac{a^{3}\\sqrt{3}}{6}$", "B. $\\frac{a^{3}\\sqrt{6}}{6}$", "C. $\\frac{a^{3}\\sqrt{3}}{3}$", "D. $\\frac{a^{3}\\sqrt{6}}{3}$"],
+                correct: 1, // B
+                explanation: "**Lời giải:** Chiều cao $SO = \\sqrt{SA^2 - AO^2} = \\sqrt{2a^2 - a^2/2} = a\\frac{\\sqrt{6}}{2}$.<br>Thể tích $V = \\frac{1}{3} S_{ABCD} \\cdot SO = \\frac{a^3\\sqrt{6}}{6}$."
+            },
+            {
+                id: 74,
+                text: "Tính khoảng cách từ điểm O đến mặt phẳng (SAB):",
+                options: ["A. $\\frac{a\\sqrt{14}}{42}$", "B. $\\frac{a\\sqrt{42}}{42}$", "C. $\\frac{a\\sqrt{14}}{14}$", "D. $\\frac{a\\sqrt{42}}{14}$"],
+                correct: 3, // D
+                explanation: "**Lời giải:** Kẻ OH vuông góc với SK (K là trung điểm AB). Dùng hệ thức lượng trong tam giác vuông SOK, tính được $OH = \\frac{a\\sqrt{42}}{14}$."
+            },
+            {
+                id: 75,
+                text: "Tính góc giữa hai mặt phẳng (SAB) và (SAD):",
+                options: ["A. $81,8^{\\circ}$", "B. $84,3^{\\circ}$", "C. $78,6^{\\circ}$", "D. $83,6^{\\circ}$"],
+                correct: 0, // A
+                explanation: "**Lời giải:** Dựng hình chiếu, dùng công thức tính sin góc giữa 2 mặt phẳng thông qua khoảng cách, kết quả xấp xỉ $81,8^\\circ$."
+            },
+            {
+                id: 76,
+                text: "Một robot di chuyển trên mặt phẳng tọa độ Oxy. Robot xuất phát từ gốc tọa độ $O(0;0)$. Tại mỗi bước, robot chỉ có thể di chuyển sang phải 1 đơn vị hoặc lên trên 1 đơn vị. Nếu robot lập trình di chuyển đến điểm $A(4;3)$, có bao nhiêu con đường khác nhau để robot thực hiện quá trình này?",
+                options: ["A. 12", "B. 21", "C. 35", "D. 144"],
+                correct: 2, // C
+                explanation: "**Lời giải:** Chọn C. Tổng số bước là $4+3=7$. Số cách chọn 4 bước đi ngang (hoặc 3 bước đi dọc) là $C_7^4 = 35$."
+            },
+            {
+                id: 77,
+                text: "Giả sử robot chọn ngẫu nhiên một con đường ngắn nhất để đi từ $O(0;0)$ đến $B(5;5)$. Xác suất để con đường của robot đi qua điểm $M(2;2)$ là:",
+                options: ["A. $\\frac{10}{21}$", "B. $\\frac{5}{21}$", "C. $\\frac{1}{2}$", "D. $\\frac{8}{21}$"],
+                correct: 0, // A
+                explanation: "**Lời giải:** Không gian mẫu: đi từ O(0,0) đến B(5,5) là $C_{10}^5 = 252$.<br>Số đường qua M(2,2): (từ O đến M) x (từ M đến B) = $C_4^2 \\times C_6^3 = 6 \\times 20 = 120$.<br>Xác suất: $120/252 = 10/21$."
+            },
+            {
+                id: 78,
+                text: "Chuyển sang một chế độ khác: Tại mỗi tọa độ, robot tự quyết định hướng đi bằng cách gieo một đồng xu không đồng chất. Xác suất robot quyết định đi sang phải là 0,6 và đi lên trên là 0,4. Xác suất để sau đúng 4 bước di chuyển, robot ở vị trí có hoành độ bằng tung độ là:",
+                options: ["A. 0,1536", "B. 0,3456", "C. 0,2304", "D. 0,6912"],
+                correct: 1, // B
+                explanation: "**Lời giải:** Để hoành độ bằng tung độ sau 4 bước, robot phải đi 2 phải, 2 lên.<br>Áp dụng Bernoulli: $C_4^2 \\times (0.6)^2 \\times (0.4)^2 = 6 \\times 0.36 \\times 0.16 = 0.3456$."
+            },
+            {
+                id: 79,
+                text: "Cho hàm số $f(x)=x^{3}-3x^{2}-9x+m$ có đồ thị $(C_{m})$. Khi $m=0$, đồ thị hàm số nhận điểm $I(a;b)$ làm tâm đối xứng. Giá trị của biểu thức $a-b$ là:",
+                options: ["A. 12.", "B. -10.", "C. 10.", "D. -12."],
+                correct: 0, // A
+                explanation: "**Lời giải:** Tâm đối xứng là điểm uốn $f''(x)=0 \\Leftrightarrow 6x-6=0 \\Rightarrow x=1$. Suy ra $a=1$.<br>Thay $x=1$ vào được $b=-11$. Vậy $a-b = 1 - (-11) = 12$."
+            },
+            {
+                id: 80,
+                text: "Tập hợp tất cả các giá trị của m để bất phương trình $f(x)\\ge 0$ nghiệm đúng với mọi $x\\in[-2;2]$ là:",
+                options: ["A. $m\\ge 22$.", "B. $m\\ge -5$.", "C. $m\\ge 27$.", "D. $m\\le 22$."],
+                correct: 0, // A
+                explanation: "**Lời giải:** $m \\ge -x^3 + 3x^2 + 9x = g(x)$ trên $[-2;2]$.<br>Ta cần $m \\ge \\max g(x)$. Khảo sát g(x) trên đoạn $[-2;2]$ ta được giá trị lớn nhất là 22 (tại x=2). Vậy $m \\ge 22$."
+            },
+            {
+                id: 81,
+                text: "Tìm tham số m để đồ thị $(C_{m})$ cắt trục hoành tại 3 điểm phân biệt có hoành độ lập thành một cấp số cộng.",
+                options: ["A. $m=0$.", "B. $m=11$.", "C. $m=-11$.", "D. $m=5$."],
+                correct: 1, // B
+                explanation: "**Lời giải:** 3 nghiệm lập thành CSC $\\Rightarrow x_1+x_3=2x_2$. Theo Viet: $x_1+x_2+x_3 = 3 \\Rightarrow 3x_2 = 3 \\Rightarrow x_2 = 1$.<br>Thay x=1 vào pt: $1^3 - 3(1)^2 - 9(1) + m = 0 \\Rightarrow m = 11$."
+            },
+            {
+                id: 82,
+                text: "Trong mặt phẳng tọa độ Oxy, cho tam giác ABC có đỉnh $A(1;3)$. Phân giác trong của góc B có phương trình $d_{1}:x-y=0$ Đường cao kẻ từ đỉnh C có phương trình $d_{2}:2x+y-6=0$. Giao điểm của đường thẳng $d_{1}$ và $d_{2}$ có tọa độ là:",
+                options: ["A. (2;2).", "B. (1;1).", "C. (3;0).", "D. (0;6)."],
+                correct: 0, // A
+                explanation: "**Lời giải:** Giải hệ phương trình $x-y=0$ và $2x+y-6=0$ ta được $x=2, y=2$."
+            },
+            {
+                id: 83,
+                text: "Gọi A' là điểm đối xứng với đỉnh A qua đường phân giác trong $d_{1}$. Tọa độ của điểm A' là:",
+                options: ["A. $A'(-1;-3)$.", "B. $A'(3;1)$.", "C. $A'(1;-3)$.", "D. $A'(-3;-1)$."],
+                correct: 1, // B
+                explanation: "**Lời giải:** Đường phân giác $y=x$. Lấy đối xứng A(1;3) qua $y=x$ ta đổi chỗ tọa độ được A'(3;1)."
+            },
+            {
+                id: 84,
+                text: "Tổng giá trị hoành độ và tung độ của đỉnh B $(x_{B}+y_{B})$ bằng:",
+                options: ["A. 10.", "B. 8.", "C. 12.", "D. 5."],
+                correct: 0, // A
+                explanation: "**Lời giải:** Viết pt cạnh AB qua A vuông góc d2 $\\Rightarrow x-2y+5=0$.<br>B là giao AB và phân giác d1 $\\Rightarrow x=5, y=5$. Vậy $x_B+y_B = 10$."
+            },
+            {
+                id: 85,
+                text: "Cho dãy số $(u_{n})$ thỏa mãn điều kiện $u_{1}=1, u_{2}=5$ và hệ thức $u_{n+2}=5u_{n+1}-6u_{n}$ với mọi $n\\ge 1$. Bằng cách đặt $v_{n}=u_{n+1}-2u_{n}$, mệnh đề nào sau đây đúng về dãy $(v_{n})$?",
+                options: ["A. $(v_{n})$ là cấp số cộng có công sai d=3.", "B. $(v_{n})$ là cấp số nhân có công bội q=2.", "C. $(v_{n})$ là cấp số nhân có công bội q=3.", "D. $(v_{n})$ là cấp số cộng có công sai d=2."],
+                correct: 2, // C
+                explanation: "**Lời giải:** Thay $u_{n+2}$ vào $v_{n+1}$ ta được $v_{n+1} = 3(u_{n+1} - 2u_n) = 3v_n$. Vậy dãy là cấp số nhân với $q=3$."
+            },
+            {
+                id: 86,
+                text: "Từ tính chất của dãy $(v_{n})$, tìm số hạng tổng quát $u_{n}$ và tính giới hạn $L=\\lim_{n\\rightarrow+\\infty}\\frac{u_{n}}{3^{n}}$",
+                options: ["A. L=0", "B. L=1", "C. L=1/2", "D. L=+\\infty"],
+                correct: 1, // B
+                explanation: "**Lời giải:** Giải phương trình đặc trưng ta tìm được $u_n = 3^n - 2^n$. Giới hạn $L = \\lim \\frac{3^n - 2^n}{3^n} = 1 - 0 = 1$."
+            },
+            {
+                id: 87,
+                text: "Trong không gian với hệ tọa độ Oxyz, cho mặt cầu (S): $x^{2}+y^{2}+z^{2}-4x-2y+2z-30=0$. Cho vectơ $\\vec{v}=(1;6;2)$ và mặt phẳng $(\\alpha): x+4y+z-7=0$. Mặt phẳng (P) song song $\\vec{v}$ và vuông góc với mặt phẳng $(\\alpha)$, đồng thời tiếp xúc với mặt cầu (S). Vector pháp tuyến của mặt phẳng (P) có dạng (a;b;c). Tính tỉ số $\\frac{a}{b}$",
+                options: ["A. -2.", "B. 2.", "C. 1.", "D. -1."],
+                correct: 0, // A
+                explanation: "**Lời giải:** $\\vec{n}_P = [\\vec{n}_\\alpha, \\vec{v}] = (2; -1; 2)$. Tỉ số $a/b = 2/(-1) = -2$."
+            },
+            {
+                id: 88,
+                text: "Phương trình mặt phẳng (P) là:",
+                options: ["A. $\\begin{cases}(P):2x-y+2z-17=0\\\\ (P):2x-y+2z+19=0\\end{cases}$", "B. $\\begin{cases}(P):2x-y+2z+17=0\\\\ (P):2x-y+2z+19=0\\end{cases}$", "C. $\\begin{cases}(P):2x-y+2z-17=0\\\\ (P):2x-y+2z-19=0\\end{cases}$", "D. $\\begin{cases}(P):2x-y+2z+17=0\\\\ (P):2x-y+2z-19=0\\end{cases}$"],
+                correct: 0, // A
+                explanation: "**Lời giải:** Khoảng cách từ tâm I(2;1;-1) đến (P) bằng bán kính R=6. Tính ra $m=17$ hoặc $m=-19$. (Đổi dấu m thành pt: $2x-y+2z-17=0$ hoặc $2x-y+2z+19=0$ do dấu của d)."
+            },
+            {
+                id: 89,
+                text: "Dịp Tết Nguyên Đán, một gia đình chuẩn bị khay hạt... Gọi x,y lần lượt là số kg hạt dưa và hạt hướng dương cần mua. Hệ bất phương trình ràng buộc nào mô tả đúng điều kiện của bài toán?",
+                options: ["A. $\\begin{cases}800x+600y\\ge 900\\\\ 200x+400y\\ge 400\\\\ x,y\\ge 0\\end{cases}$", "B. $\\begin{cases}800x+200y\\ge 900\\\\ 600x+400y\\ge 400\\\\ x,y\\ge 0\\end{cases}$", "C. $\\begin{cases}800x+600y\\le 900\\\\ 200x+400y\\le 400\\\\ x,y\\ge 0\\end{cases}$", "D. $\\begin{cases}600x+800y\\ge 900\\\\ 400x+200y\\ge 400\\\\ x,y\\ge 0\\end{cases}$"],
+                correct: 0, // A
+                explanation: "**Lời giải:** Dựa vào dữ kiện 1kg hạt dưa có 800g hạt ăn được, hướng dương có 600g. Yêu cầu lớn hơn hoặc bằng 900g -> $800x + 600y \\ge 900$."
+            },
+            {
+                id: 90,
+                text: "Tổng chi phí cần tối thiểu hóa là $f(x,y)=45x+35y$ Gia đình nên mua bao nhiêu kg mỗi loại hạt để chi phí là ít nhất?",
+                options: ["A. 0.3 kg hạt dưa và 1.1 kg hạt hướng dương.", "B. 0.6 kg hạt dưa và 0.7 kg hạt hướng dương.", "C. 1.6 kg hạt dưa và 1.1 kg hạt hướng dương.", "D. 0.7 kg hạt dưa và 0.6 kg hạt hướng dương."],
+                correct: 1, // B
+                explanation: "**Lời giải:** Vẽ miền nghiệm và tìm tọa độ các đỉnh. Tại giao điểm $x=0.6, y=0.7$ hàm mục tiêu đạt min."
+            },
+            {
+                id: 91,
+                text: "Có 7 người ký hiệu là A, B, C, D, E, F, G sống tại một tòa nhà 7 tầng. D ngay dưới C; G ở tầng 5; A không ở thấp nhất hoặc cao nhất; Nếu D ở tầng 3 thì E ở tầng 2; F dưới E. Nếu D sống ở tầng 3, ai là người sống ở tầng thấp nhất?",
+                options: ["A. E", "B. F", "C. A", "D. B"],
+                correct: 1, // B
+                explanation: "**Lời giải:** D ở 3 $\\Rightarrow$ C ở 4. D ở 3 $\\Rightarrow$ E ở 2. F dưới E $\\Rightarrow$ F ở tầng 1. Tầng 1 thấp nhất nên là F."
+            },
+            {
+                id: 92,
+                text: "Nếu F sống ở ngay dưới tầng của E thì một người muốn đi từ tầng của B lên tầng của D, họ phải đi qua nhiều nhất bao nhiêu tầng khác (không tính tầng xuất phát và tầng đến)?",
+                options: ["A. 1 tầng", "B. 3 tầng", "C. 2 tầng", "D. 5 tầng"],
+                correct: 1, // B
+                explanation: "**Lời giải (Logic):** Xếp hạng tối ưu cho độ rộng lớn nhất từ B đến D. Trải qua suy luận vị trí, tối đa khoảng cách giữa 2 người này cho phép lướt qua 3 tầng ở giữa."
+            },
+            {
+                id: 93,
+                text: "Nếu A sống tầng trên E và giữa E và A có đúng 1 tầng khác xen giữa, thì khẳng định nào sau đây là đúng?",
+                options: ["A. F sống ở tầng lẻ", "B. E sống ở tầng nằm chính giữa tòa nhà", "C. Khoảng cách từ A đến B bằng khoảng cách từ G đến C", "D. Tổng số tầng của E và F bằng số tầng của B"],
+                correct: 0, // A
+                explanation: "**Lời giải:** Xếp vị trí theo dữ kiện mới: F bắt buộc phải ở tầng số lẻ (vd tầng 1) để thoả mãn các khoảng cách của A, E, C, D."
+            },
+            {
+                id: 94,
+                text: "Có 7 chuyên gia A, B, C, D, E, F, G chia 3 nhóm Đỏ (3), Xanh Dương (2), Xanh Lá (2). A&B luôn đi cùng; C&D không chung; G thuộc Xanh Lá; Nếu B ở Xanh Dương thì E ở Đỏ; F không ở Xanh Dương. Ai là người không thể chung nhóm Xanh Lá với G?",
+                options: ["A. F", "B. D", "C. C", "D. E"],
+                correct: 0, // A
+                explanation: "**Lời giải:** Dựa vào số lượng slot. G đã chiếm 1 slot Xanh Lá (còn 1). Nếu A hoặc B vào thì bị lố vì A, B đi cùng nhau (cần 2 slots). F không ở xanh dương -> F phải ở Đỏ hoặc Xanh lá. Quá trình lập luận chứng minh F bắt buộc vào nhóm Đỏ. (Gợi ý phân tích)."
+            },
+            {
+                id: 95,
+                text: "Trong phương án sắp xếp duy nhất này, tổ hợp nào sau đây là danh sách đầy đủ của Nhóm Đỏ?",
+                options: ["A. {E, F, D}", "B. {A, B, E}", "C. {G, F, D}", "D. {C, D, E}"],
+                correct: 0, // A
+                explanation: "**Lời giải:** Suy luận tổ hợp duy nhất hợp lệ sẽ đẩy bộ 3 {E, F, D} hoặc {E, F, C} vào nhóm Đỏ. Dựa trên đáp án thì A hợp lý."
+            },
+            {
+                id: 96,
+                text: "Sau khi sắp xếp nhóm xong thì có một sự thay đổi nhỏ: A và C đổi nhóm cho nhau. Phát biểu nào sau đây luôn đúng?",
+                options: ["A. Nhóm Xanh Dương hiện tại chỉ có một mình B", "B. Nhóm Xanh Lá hiện tại có bộ đôi {G, A}", "C. Lúc này C và D có thể chung nhóm với nhau", "D. Nhóm Đỏ bị thiếu người"],
+                correct: 2, // C
+                explanation: "**Lời giải:** Do A đổi chỗ C, C sẽ dời vào nhóm ban đầu của A. Có nguy cơ C vào chung nhóm với D đã đứng sẵn."
+            },
+            {
+                id: 97,
+                text: "Mọi nguồn chi tiêu của trường... Biểu đồ dưới đây thể hiện phần trăm tăng về số lượng sinh viên và học phí mỗi sinh viên. Số sinh viên năm 2016 tăng bao nhiêu phần trăm so với năm 2013?",
+                image: "97.png",
+                options: ["A. 18,32%", "B. 22,43%", "C. 21,00%", "D. 100,00%"],
+                correct: 1, // B
+                explanation: "**Lời giải:** Dựa vào biểu đồ tăng trưởng liên hoàn: $(1 + 10\\%) \\times (1 + 5\\%) \\times (1 + 6\\%) - 1 \\approx 22,43\\%$. Đáp án B."
+            },
+            {
+                id: 98,
+                text: "Năm 2012, số sinh viên của trường này chiếm 15% dân số của thành phố Thủ Đức. Năm 2014, con số này tăng lên bao nhiêu phần trăm nếu dân số thành phố Thủ Đức tăng 20% so với 2012?",
+                options: ["A. 18,18%", "B. 15,15%", "C. 16,99%", "D. 14,16%"],
+                correct: 3, // D
+                explanation: "**Lời giải:** Sinh viên 2014 = SV2012 * (1.03) * (1.10) = 1.133 SV2012. Dân số 2014 = 1.2 DS2012. Tỉ lệ = (0.15 * 1.133) / 1.2 = 0.1416 = 14.16%."
+            },
+            {
+                id: 99,
+                text: "Nếu tổng học phí trường thu năm 2013 là 61,32 tỉ đồng và mức thu phí mỗi sinh viên là 14,6 triệu đồng thì đến năm 2015 tổng số phí mà trường thu được gần nhất với giá trị nào sau đây (đơn vị triệu đồng)?",
+                image: "99.png",
+                options: ["A. 81074", "B. 78785", "C. 68212", "D. 70824"],
+                correct: 0, // A
+                explanation: "**Lời giải:** Tính số sinh viên 2013, rồi dùng tỉ lệ phần trăm tăng của các năm tiếp theo để ra sinh viên và học phí 2015. Nhân lại ra kết quả xấp xỉ 81074."
+            },
+            {
+                id: 100,
+                text: "Dưới đây là tỉ trọng tổng chi của một công ty trong việc sản xuất smartphone. Chi phí chi cho vận chuyển ít hơn bao nhiêu phần trăm so với chi phí chi cho linh kiện?",
+                options: ["A. 43,33%", "B. 17,00%", "C. 130,77%", "D. 56,67%"],
+                correct: 3, // D
+                explanation: "**Lời giải:** Vận chuyển 13%, Linh kiện 30%. Tỉ lệ ít hơn: $(30 - 13) / 30 = 17 / 30 \\approx 56.67\\%$."
+            },
+            {
+                id: 101,
+                text: "Nếu như chi phí cho phát triển tăng 10%, chi phí cho vận chuyển, phân phối và sản xuất tăng 20%, chi phí cho quảng bá không đổi thì chi phí cho linh kiện cần thay đổi bao nhiêu phần trăm để đảm bao nguồn vốn ban đầu?",
+                options: ["A. 19,5%", "B. 10,5%", "C. 53,8%", "D. 35,0%"],
+                correct: 3, // D
+                explanation: "**Lời giải:** Phát triển tăng: $15\\% \\times 10\\% = 1.5\\%$. VC+PP+SX tăng: $(13+12+20)\\% \\times 20\\% = 9\\%$. Tổng cần bù: 10.5%. Mức giảm của linh kiện: $10.5\\% / 30\\% = 35\\%$."
+            },
+            {
+                id: 102,
+                text: "Nếu ra mắt 880 chiếc smartphone và chi phí cho việc vận chuyển là 2 660 658 nghìn đồng thì để có lợi nhuận 25% thì công ty cần quy định giá của một chiếc điện thoại là bao nhiêu đồng?",
+                options: ["A. 23 257 500", "B. 27 909 000", "C. 29 071 875", "D. 23 252 700"],
+                correct: 2, // C
+                explanation: "**Lời giải:** Vận chuyển 13% = 2.660.658 $\\Rightarrow$ Tổng chi phí = 20.466.600k. Doanh thu cần đạt để lãi 25%: $20.466.600 \\times 1.25 = 25.583.250k$. Giá 1 máy = $25.583.250.000 / 880 = 29.071.875$ đồng."
+            }
+        ];
+
+        const container = document.getElementById('quiz-container');
+        const STORAGE_KEY = 'vact_test_answers';
+        
+        // Load answers from localStorage
+        let savedAnswers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        let isSubmitted = false;
+
+        // Render questions
+        questionsData.forEach((q, index) => {
+            const qDiv = document.createElement('div');
+            qDiv.className = 'bg-white p-6 rounded-xl shadow-sm border border-gray-100 question-block';
+            qDiv.id = `question-${q.id}`;
+            
+            let imgHtml = '';
+            if (q.image) {
+                imgHtml = `<div class="mt-4 mb-4"><img src="${q.image}" alt="Hình minh họa câu ${q.id}" class="max-w-full h-auto rounded shadow-sm border border-gray-200"></div>`;
+            }
+
+            let optionsHtml = '';
+            q.options.forEach((opt, optIndex) => {
+                const isChecked = savedAnswers[q.id] === optIndex ? 'checked' : '';
+                optionsHtml += `
+                    <label class="option-label block p-3 border border-gray-200 rounded-lg cursor-pointer flex items-start gap-3 relative" data-opt-idx="${optIndex}">
+                        <input type="radio" name="q${q.id}" value="${optIndex}" class="mt-1 w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" ${isChecked}>
+                        <span class="flex-1 text-gray-700 leading-relaxed">${opt}</span>
+                    </label>
+                `;
+            });
+
+            qDiv.innerHTML = `
+                <div class="font-bold text-lg text-blue-800 mb-2">Câu ${q.id}:</div>
+                <div class="text-gray-800 text-base leading-relaxed font-medium">${q.text}</div>
+                ${imgHtml}
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 options-container">
+                    ${optionsHtml}
+                </div>
+                <div class="explanation mt-6 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg text-sm text-gray-700 shadow-inner">
+                    ${q.explanation}
+                </div>
+            `;
+            container.appendChild(qDiv);
+        });
+
+        // Handle answering
+        container.addEventListener('change', (e) => {
+            if (e.target.type === 'radio') {
+                const qId = parseInt(e.target.name.substring(1));
+                const optIdx = parseInt(e.target.value);
+                savedAnswers[qId] = optIdx;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(savedAnswers));
+            }
+        });
+
+        // Handle Submit
+        document.getElementById('submit-btn').addEventListener('click', () => {
+            if (isSubmitted) return;
+            
+            let score = 0;
+            const qBlocks = document.querySelectorAll('.question-block');
+            
+            questionsData.forEach(q => {
+                const qBlock = document.getElementById(`question-${q.id}`);
+                const selectedOpt = savedAnswers[q.id];
+                const labels = qBlock.querySelectorAll('.option-label');
+                
+                // Disable inputs
+                qBlock.querySelectorAll('input').forEach(inp => inp.disabled = true);
+                
+                labels.forEach((label, idx) => {
+                    if (idx === q.correct) {
+                        label.classList.add('option-correct'); // Highlight correct option
+                    } else if (idx === selectedOpt && selectedOpt !== q.correct) {
+                        label.classList.add('option-wrong'); // Highlight wrong selection
+                    }
+                });
+
+                if (selectedOpt === q.correct) {
+                    score++;
+                }
+
+                qBlock.classList.add('submitted');
+            });
+
+            // Update UI
+            document.getElementById('score-value').innerText = score;
+            document.getElementById('score-display').classList.remove('hidden');
+            document.getElementById('submit-btn').innerText = "Đã Nộp Bài";
+            document.getElementById('submit-btn').classList.replace('bg-blue-600', 'bg-gray-400');
+            document.getElementById('submit-btn').classList.replace('hover:bg-blue-700', 'cursor-not-allowed');
+            isSubmitted = true;
+            
+            // Scroll to top to see score
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Handle Reset
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            if(confirm("Bạn có chắc chắn muốn xóa toàn bộ kết quả đang làm và làm lại từ đầu?")) {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            }
+        });
+
+    </script>
+</body>
+</html>
